@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Employee {
+  id          Int      @id @default(autoincrement())
+  firstName   String
+  lastName    String
+  email       String   @unique
+  age         Int
+  salary      Decimal
+  joiningDate DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  salaryLogs  SalaryLog[]
+
+  @@map("employees")
+}
+
+model SalaryLog {
+  id         Int      @id @default(autoincrement())
+  employeeId Int
+  month      Int
+  year       Int
+  amount     Decimal
+  paid       Boolean  @default(false)
+  paidDate   DateTime?
+  createdAt  DateTime @default(now())
+
+  employee   Employee @relation(fields: [employeeId], references: [id])
+
+  @@unique([employeeId, month, year])
+  @@map("salary_logs")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
